@@ -33,7 +33,7 @@ public class AlertaPresupuesto {
     @Column(name = "nivel", nullable = false, length = 20)
     private String nivel = "Advertencia";
 
-    @Column(name = "leida", nullable = false, columnDefinition = "TINYINT(1)")
+    @Column(name = "leida", nullable = false)
     private Boolean leida = false;
 
     @Column(name = "fecha_alerta", nullable = false)
