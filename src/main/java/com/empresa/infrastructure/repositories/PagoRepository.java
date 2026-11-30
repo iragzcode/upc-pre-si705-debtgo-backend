@@ -23,7 +23,7 @@ public interface PagoRepository extends JpaRepository<Pago, Integer> {
 
     @EntityGraph(attributePaths = {"deuda"})
     @Query("SELECT p FROM Pago p WHERE p.deuda.usuario.idUsuario = :idUsuario "
-            + "AND (:estado IS NULL OR LOWER(p.estado) = LOWER(:estado)) "
+            + "AND (:estado IS NULL OR LOWER(p.estado) = LOWER(CAST(:estado AS string))) "
             + "AND (:fechaInicio IS NULL OR p.fechaVencimiento >= :fechaInicio) "
             + "AND (:fechaFin IS NULL OR p.fechaVencimiento <= :fechaFin) "
             + "ORDER BY p.fechaVencimiento ASC, p.numeroCuota ASC")

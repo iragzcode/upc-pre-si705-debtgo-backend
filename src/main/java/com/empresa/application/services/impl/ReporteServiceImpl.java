@@ -94,7 +94,7 @@ public class ReporteServiceImpl implements ReporteService {
     @Transactional(readOnly = true)
     public ReporteResumenDeudasDTO obtenerResumenDeudas() {
         Integer idUsuario = authenticatedUserProvider.getCurrentUserId();
-        List<Deuda> deudas = deudaRepository.findByUsuarioWithFilters(idUsuario, null, null, null);
+        List<Deuda> deudas = deudaRepository.findAllByUsuarioId(idUsuario);
 
         List<String> labels = new ArrayList<>();
         List<BigDecimal> montosPagados = new ArrayList<>();
@@ -109,8 +109,8 @@ public class ReporteServiceImpl implements ReporteService {
             if ("Consolidada".equalsIgnoreCase(d.getEstado())) {
                 continue;
             }
-            BigDecimal original = d.getMonto();
-            BigDecimal pendiente = d.getSaldoPendiente();
+            BigDecimal original = d.getMonto() != null ? d.getMonto() : BigDecimal.ZERO;
+            BigDecimal pendiente = d.getSaldoPendiente() != null ? d.getSaldoPendiente() : BigDecimal.ZERO;
             BigDecimal pagado = original.subtract(pendiente).max(BigDecimal.ZERO);
             BigDecimal porcentaje = original.compareTo(BigDecimal.ZERO) > 0
                     ? pagado.multiply(BigDecimal.valueOf(100)).divide(original, 2, RoundingMode.HALF_UP)
@@ -127,7 +127,7 @@ public class ReporteServiceImpl implements ReporteService {
             items.add(ReporteResumenDeudasDTO.ItemDeudaDTO.builder()
                     .idDeuda(d.getIdDeuda())
                     .descripcion(d.getDescripcion())
-                    .tipoDeuda(d.getDataCatalogo().getDescripcion())
+                    .tipoDeuda(d.getDataCatalogo() != null ? d.getDataCatalogo().getDescripcion() : null)
                     .montoOriginal(original)
                     .montoPagado(pagado)
                     .saldoPendiente(pendiente)

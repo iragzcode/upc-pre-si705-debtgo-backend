@@ -41,9 +41,9 @@ public class GastoAlertaMapper {
                 .nivel(alerta.getNivel())
                 .leida(alerta.getLeida())
                 .fechaAlerta(alerta.getFechaAlerta())
-                .idCategoria(alerta.getCategoria().getIdCategoria())
-                .categoriaNombre(alerta.getCategoria().getNombre())
-                .periodo(alerta.getCategoria().getPeriodo())
+                .idCategoria(alerta.getCategoria() != null ? alerta.getCategoria().getIdCategoria() : null)
+                .categoriaNombre(alerta.getCategoria() != null ? alerta.getCategoria().getNombre() : null)
+                .periodo(alerta.getCategoria() != null ? alerta.getCategoria().getPeriodo() : null)
                 .estado(alerta.getEstado())
                 .build();
     }

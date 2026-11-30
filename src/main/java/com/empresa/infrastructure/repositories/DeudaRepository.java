@@ -19,7 +19,12 @@ public interface DeudaRepository extends JpaRepository<Deuda, Integer> {
 
     @EntityGraph(attributePaths = {"dataCatalogo"})
     @Query("SELECT d FROM Deuda d WHERE d.usuario.idUsuario = :idUsuario "
-            + "AND (:estado IS NULL OR LOWER(d.estado) = LOWER(:estado)) "
+            + "ORDER BY d.fechaVencimiento ASC, d.idDeuda DESC")
+    List<Deuda> findAllByUsuarioId(@Param("idUsuario") Integer idUsuario);
+
+    @EntityGraph(attributePaths = {"dataCatalogo"})
+    @Query("SELECT d FROM Deuda d WHERE d.usuario.idUsuario = :idUsuario "
+            + "AND (:estado IS NULL OR LOWER(d.estado) = LOWER(CAST(:estado AS string))) "
             + "AND (:fechaInicio IS NULL OR d.fechaInicio >= :fechaInicio) "
             + "AND (:fechaFin IS NULL OR d.fechaVencimiento <= :fechaFin) "
             + "ORDER BY d.fechaVencimiento ASC, d.idDeuda DESC")

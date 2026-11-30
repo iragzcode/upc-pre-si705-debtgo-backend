@@ -20,7 +20,7 @@ public interface AlertaPresupuestoRepository extends JpaRepository<AlertaPresupu
     @Query("SELECT a FROM AlertaPresupuesto a WHERE a.usuario.idUsuario = :idUsuario "
             + "AND LOWER(a.estado) = 'activo' "
             + "AND (:soloNoLeidas = false OR a.leida = false) "
-            + "AND (:nivel IS NULL OR LOWER(a.nivel) = LOWER(:nivel)) "
+            + "AND (:nivel IS NULL OR LOWER(a.nivel) = LOWER(CAST(:nivel AS string))) "
             + "ORDER BY a.fechaAlerta DESC, a.idAlerta DESC")
     List<AlertaPresupuesto> findByUsuarioWithFilters(
             @Param("idUsuario") Integer idUsuario,
