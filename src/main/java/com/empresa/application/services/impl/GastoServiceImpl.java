@@ -16,6 +16,8 @@ import com.empresa.interfaces.dto.gasto.GastoRequestDTO;
 import com.empresa.interfaces.dto.gasto.GastoResponseDTO;
 import com.empresa.interfaces.mappers.GastoAlertaMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,7 +52,29 @@ public class GastoServiceImpl implements GastoService {
         Integer idUsuario = authenticatedUserProvider.getCurrentUserId();
         String periodoFiltro = (periodo != null && !periodo.isBlank()) ? periodo.trim() : null;
 
-        return gastoRepository.findActivosByUsuarioWithFilters(idUsuario, idCategoria, periodoFiltro, fechaInicio, fechaFin)
+        Specification<Gasto> spec = (root, query, cb) -> cb.and(
+                cb.equal(root.get("categoria").get("usuario").get("idUsuario"), idUsuario),
+                cb.equal(cb.lower(root.get("estado")), "activo")
+        );
+
+        if (idCategoria != null) {
+            spec = spec.and((root, query, cb) ->
+                    cb.equal(root.get("categoria").get("idCategoria"), idCategoria));
+        }
+        if (periodoFiltro != null) {
+            spec = spec.and((root, query, cb) ->
+                    cb.equal(root.get("categoria").get("periodo"), periodoFiltro));
+        }
+        if (fechaInicio != null) {
+            spec = spec.and((root, query, cb) ->
+                    cb.greaterThanOrEqualTo(root.get("fechaGasto"), fechaInicio));
+        }
+        if (fechaFin != null) {
+            spec = spec.and((root, query, cb) ->
+                    cb.lessThanOrEqualTo(root.get("fechaGasto"), fechaFin));
+        }
+
+        return gastoRepository.findAll(spec, Sort.by(Sort.Order.desc("fechaGasto"), Sort.Order.desc("idGasto")))
                 .stream()
                 .map(g -> mapper.toGastoResponseDTO(g, null, false, null))
                 .toList();
